@@ -76,18 +76,44 @@ class ControllerExercicio {
       }
     }
 
-    async Deletar(req, res){
-      try {
-        const id = req.params.id
+// Ajustado tratamento do endpoint DELETE: (JP)
+// - retorno 400 para validações
+// - retorno 404 para usuário não encontrado
+// - retorno 500 para erros internos
 
-        await servico.Deletar(id)
-          
-        res.status(200).json({ message: "Deletado com sucesso!"});
-      } catch (error) {
-        res.status(500).json({ message: error.message});
-        
-      }
+async Deletar(req, res){
+  try {
+
+    const id = req.params.id
+
+    await servico.Deletar(id)
+
+    res.status(200).json({
+      message: "Deletado com sucesso!"
+    })
+
+  } catch (error) {
+
+    if(
+      error.message === "ID inválido." ||
+      error.message === "ID deve ser maior que zero."
+    ){
+      return res.status(400).json({
+        message: error.message
+      })
     }
+
+    if(error.message === "Usuário não encontrado."){
+      return res.status(404).json({
+        message: error.message
+      })
+    }
+
+    return res.status(500).json({
+      message: error.message
+    })
+  }
+}
 
 }
 

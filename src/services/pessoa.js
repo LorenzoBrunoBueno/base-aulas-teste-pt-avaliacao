@@ -33,13 +33,28 @@ class ServicoExercicio {
       return repositorio.Alterar(id, pessoa)
     }
 
-    async Deletar(id){
-      if(!id || isNaN(id)) {
-        throw new Error("Favor corretamente o id.")
-      }
+// Ajustado validações do DELETE: (JP)
+// - valida ID inválido
+// - impede ID menor ou igual a zero
+// - verifica se o registro existe antes de retornar sucesso
 
-      return repositorio.Deletar(id)
+async Deletar(id){
+
+    if(!id || isNaN(id)){
+        throw new Error("ID inválido.")
     }
 
+    if(Number(id) <= 0){
+        throw new Error("ID deve ser maior que zero.")
+    }
+
+    const resultado = await repositorio.Deletar(id)
+
+    if(resultado === 0){
+        throw new Error("Usuário não encontrado.")
+    }
+
+    return resultado
+  }
 }
 module.exports = ServicoExercicio
